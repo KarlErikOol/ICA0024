@@ -196,6 +196,14 @@ asks for "yes"; add `-auto-approve` to skip):
 terraform -chdir=infra output    # estonia_url, global_url, *_instance_id
 ```
 
+Alerts are off by default (`alert_email = null`), because an alarm that emails
+nobody only looks like monitoring. To turn them on, pass a real address and
+click the confirmation link AWS sends. Don't commit it, the repo is public:
+
+```sh
+TF_VAR_alert_email=you@example.org ./scripts/deploy.sh
+```
+
 Open `estonia_url` and `global_url` in a browser. Smokeping measures in
 5-minute rounds, so the graphs need a few rounds to show anything: **deploy at
 least 30 minutes before a demo.**

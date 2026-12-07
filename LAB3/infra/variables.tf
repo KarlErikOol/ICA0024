@@ -46,11 +46,13 @@ variable "global_targets" {
   ]
 }
 
-# Placeholder on purpose: example.com is reserved for documentation, so nobody
-# receives the confirmation email and the subscription stays pending. It still
-# shows the alert resources being created. Set null to turn alerts off.
+# Off by default: an alarm that notifies nobody is worse than no alarm, because
+# it looks like monitoring. To turn alerts on, give a real address you can
+# confirm, without committing it (the repo is public):
+#   TF_VAR_alert_email=you@example.org ./scripts/deploy.sh
+# or alert_email = "..." in infra/terraform.tfvars (git-ignored).
 variable "alert_email" {
   type        = string
-  default     = "alerts@example.com"
-  description = "Where status-check alerts go (passed to both probes); null disables them."
+  default     = null
+  description = "Where status-check alerts go (passed to both probes). null (default) creates no alert resources."
 }
