@@ -4,6 +4,9 @@
 - name: Bake the base image
   hosts: all
   become: true
+  vars:
+    # Patches belong in the image; site.yml never upgrades running servers.
+    common_upgrade_packages: true
   roles:
     - common
     - nginx

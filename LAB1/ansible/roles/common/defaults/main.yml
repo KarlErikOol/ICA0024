@@ -5,6 +5,10 @@ common_packages:
   - unzip
   - vim
   - ufw
-  - unattended-upgrades
+
+# Upgrade every package. Only bake.yml turns this on: patches go into the image
+# at build time, and running servers are replaced from a new image rather than
+# patched in place.
+common_upgrade_packages: false
 
 common_timezone: "{{ timezone | default('UTC') }}"

@@ -1,11 +1,23 @@
-# Baseline for every server. Runs once at bake time (Packer) and again on every
-# deploy (site.yml), so live servers are patched and drift is corrected.
+# Baseline for every server. Runs at bake time (Packer) and again on every
+# deploy (site.yml) to correct drift. Package upgrades happen only at bake time
+# (common_upgrade_packages), so a deploy never patches a running server.
 
-- name: Upgrade all packages
+- name: Upgrade all packages (bake time only)
   ansible.builtin.apt:
     update_cache: true
     cache_valid_time: 3600
     upgrade: dist
+  when: common_upgrade_packages | bool
+
+# Ubuntu enables unattended-upgrades by default, which would patch running
+# servers behind our back. Patches come from rebuilding the image instead.
+- name: Disable automatic package upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "0";
+      APT::Periodic::Unattended-Upgrade "0";
+    mode: "0644"
 
 - name: Install base packages
   ansible.builtin.apt:

@@ -45,9 +45,9 @@ flowchart LR
 
 | Layer | File | Runs on | Does |
 |---|---|---|---|
-| Image | `packer/base.pkr.hcl` → `ansible/bake.yml` | temporary build instance | roles `common` (apt upgrade, base packages, timezone, SSH hardening, ufw) and `nginx` |
+| Image | `packer/base.pkr.hcl` → `ansible/bake.yml` | temporary build instance | roles `common` (apt upgrade, base packages, timezone, SSH hardening, ufw) and `nginx`; upgrades happen only here |
 | Infra | `ansible/infra.yml` | localhost → AWS API | SSH key, security group, exactly N instances for one environment |
-| Config | `ansible/site.yml` | that environment's servers | `common` again (patches + drift), `nginx`, HTTP check |
+| Config | `ansible/site.yml` | that environment's servers | `common` again (drift only, no upgrades), `nginx`, HTTP check |
 | Teardown | `ansible/destroy.yml` | localhost → AWS API | terminate one environment's instances, delete its SG and key (optionally the AMI) |
 
 ## Environments
@@ -119,8 +119,8 @@ ssh ubuntu@<public-ip>                          # uses ~/.ssh/id_ed25519
 
 ## Design notes
 
-- **Idempotent.** Running `deploy.sh` again reports almost nothing as changed
-  (only things like package updates released since the last run). `exact_count`
+- **Idempotent.** Running `deploy.sh` again reports nothing as changed.
+  `exact_count`
   counts the instances of one project and environment by tag: if one is
   terminated by hand, the next run launches one replacement; if
   `instance_count` changes, the fleet grows or shrinks to match.
@@ -132,8 +132,12 @@ ssh ubuntu@<public-ip>                          # uses ~/.ssh/id_ed25519
 - **One image, promoted.** Packer builds the AMI once, and dev and prod both
   launch from the newest one. The AMI can only be purged once no environment has
   servers left.
-- **Same roles at bake time and deploy time.** `common` and `nginx` are frozen into the AMI, so new
-  servers boot patched and already serving. Both also run on every deploy to apply later updates and undo drift.
+- **Patches go into the image, not onto running servers.** Package upgrades
+  run only at bake time (`common_upgrade_packages: true` in `bake.yml`). To
+  patch, rebuild the AMI and replace the servers (`destroy.sh` + `deploy.sh`).
+  `common` and `nginx` still run on every deploy, but only to undo drift.
+  Changing a running server's packages would make it differ from the image it
+  was built from.
 - **SSH key stays local.** `infra.yml` imports the public half of
   `~/.ssh/id_ed25519` as the `karool-lab1-<env>` key pair; the private key never
   leaves the laptop. Change `key_path` in `group_vars/all.yml` to use a different key.
@@ -171,7 +175,7 @@ LAB1/
 │   ├── site.yml                  # roles common + nginx, HTTP check
 │   ├── destroy.yml
 │   └── roles/
-│       ├── common/               # apt upgrade, packages, timezone, SSH, ufw
+│       ├── common/               # apt upgrade (bake only), packages, timezone, SSH, ufw
 │       └── nginx/                # nginx + templated index page
 └── scripts/
     ├── build-ami.sh
