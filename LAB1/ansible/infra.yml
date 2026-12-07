@@ -12,6 +12,19 @@
         that: env_name is defined
         fail_msg: "No environment selected. Use: ansible-playbook -i inventories/<env> infra.yml"
 
+    # admin_cidr has no default: running this playbook directly must never open
+    # SSH to the internet.
+    - name: Require admin_cidr, and never the whole internet
+      ansible.builtin.assert:
+        that:
+          - admin_cidr is defined
+          - admin_cidr is match('^[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}$')
+          - admin_cidr.split('/')[1] | int >= 8
+        fail_msg: >-
+          Pass the IPv4 CIDR allowed to SSH in, e.g. -e admin_cidr=203.0.113.10/32
+          (scripts/deploy.sh passes your current IP). 0.0.0.0/0 and other
+          prefixes shorter than /8 are refused.
+
     # exact_count below may terminate instances, so the same guard as destroy.yml.
     - name: Refuse to touch anything not named {{ owner_prefix }}*
       ansible.builtin.assert:

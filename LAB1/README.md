@@ -142,7 +142,9 @@ ssh ubuntu@<public-ip>                          # uses ~/.ssh/id_ed25519
   `~/.ssh/id_ed25519` as the `karool-lab1-<env>` key pair; the private key never
   leaves the laptop. Change `key_path` in `group_vars/all.yml` to use a different key.
 - **Locked down.** SSH only from the deployer's current IP (`deploy.sh`
-  detects it), key-only auth, no root login, ufw allowing just 22/80, IMDSv2
+  detects it). `admin_cidr` has no default, and `infra.yml` refuses to run
+  without it or with `0.0.0.0/0`, so running the playbook directly can't open
+  SSH to the internet. Key-only auth, no root login, ufw allowing just 22/80, IMDSv2
   required, nginx version hidden.
 - **Safe in a shared account.** The TalTech AWS account is shared with other
   students. Every resource is named and tagged `karool-lab1-*`, all lookups and

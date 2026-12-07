@@ -24,7 +24,8 @@ sg_name: "{{ name_prefix }}-sg"
 # Existing personal key; infra.yml uploads the .pub half to AWS.
 key_path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh/id_ed25519"
 
-# Who may SSH in. scripts/deploy.sh overrides this with your current public /32.
-admin_cidr: 0.0.0.0/0
+# Who may SSH in: deliberately NOT set here, so SSH can never default to the
+# whole internet. Pass it on every infra.yml run (scripts/deploy.sh passes your
+# current public IP): ansible-playbook ... infra.yml -e admin_cidr=203.0.113.10/32
 
 timezone: Europe/Tallinn
