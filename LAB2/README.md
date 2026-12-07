@@ -55,13 +55,24 @@ flowchart LR
 
 | | `dev.tfvars` | `prod.tfvars` |
 |---|---|---|
+| `environment` | `"dev"` | `"prod"` |
 | Instance type | `t3.micro` | `t3.small` |
 | Servers (min–max) | 2–4 | 3–6 |
 
 Each environment is a Terraform **workspace**, so each has its own state file
 (`terraform.tfstate.d/<env>/`). The workspace name becomes part of every
 resource name (`karool-lab2-dev-alb`) and the `Environment` tag. Code, module and
-AMI are identical. Applying in the `default` workspace is refused.
+AMI are identical.
+
+The environment is named in two places, the workspace and the tfvars file, so
+Terraform checks that they agree: each tfvars file sets `environment`, and a
+precondition refuses to plan unless it equals the selected workspace. Selecting
+the `dev` workspace with `prod.tfvars`, or applying in the `default`
+workspace, fails before anything is touched:
+
+```
+Workspace "dev" doesn't match prod.tfvars. Run: terraform workspace select prod
+```
 
 ## Prerequisites
 

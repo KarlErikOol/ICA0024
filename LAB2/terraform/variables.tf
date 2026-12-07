@@ -11,6 +11,11 @@ variable "ami_name_pattern" {
 
 # No defaults below: every environment sets them in its <env>.tfvars.
 
+variable "environment" {
+  type        = string
+  description = "Name of this environment. Must equal the selected Terraform workspace (checked in main.tf)."
+}
+
 variable "instance_type" {
   type = string
 }

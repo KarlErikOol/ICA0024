@@ -1,7 +1,9 @@
 # Root module: shared lookups plus one call of the web module.
 #
-# The environment is the Terraform workspace (dev/prod), so each environment
-# has its own state. <env>.tfvars only sets sizes; scripts/deploy.sh picks both.
+# Each environment (dev/prod) has its own Terraform workspace, so its own state,
+# and its own <env>.tfvars. The tfvars file names its environment, and the
+# precondition below refuses to run unless that matches the workspace, so
+# prod.tfvars can never be applied into dev's state (or the other way round).
 
 locals {
   project = "karool-lab2"
@@ -27,8 +29,8 @@ data "aws_vpc" "default" {
 
   lifecycle {
     precondition {
-      condition     = terraform.workspace != "default"
-      error_message = "Select an environment first: terraform workspace select dev (or use scripts/deploy.sh)."
+      condition     = var.environment == terraform.workspace
+      error_message = "Workspace \"${terraform.workspace}\" doesn't match ${var.environment}.tfvars. Run: terraform workspace select ${var.environment} (or use scripts/deploy.sh ${var.environment})."
     }
   }
 }
