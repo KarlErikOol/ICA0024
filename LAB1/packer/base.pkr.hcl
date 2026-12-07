@@ -2,14 +2,16 @@
 # Packer launches a temporary instance, runs ../ansible/bake.yml on it,
 # snapshots it as karool-lab1-base-<timestamp> and terminates it.
 
+# Plugins pinned with ~> (newer patch/minor, never the next major), so a
+# breaking plugin release can't change the build by surprise.
 packer {
   required_plugins {
     amazon = {
-      version = ">= 1.3.0"
+      version = "~> 1.8"
       source  = "github.com/hashicorp/amazon"
     }
     ansible = {
-      version = ">= 1.1.0"
+      version = "~> 1.1"
       source  = "github.com/hashicorp/ansible"
     }
   }

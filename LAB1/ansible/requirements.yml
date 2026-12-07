@@ -1,5 +1,9 @@
+# Pinned like Terraform's ~> (newer minor/patch, never the next major), so a
+# breaking collection release can't change the playbooks by surprise.
+# ansible-galaxy has no ~> operator, so the range is written out:
+# ">=10.3.0,<11.0.0" means the same as "~> 10.3".
 collections:
   - name: amazon.aws
-    version: ">=8.0.0"
+    version: ">=10.3.0,<11.0.0"
   - name: community.general
-    version: ">=8.0.0"
+    version: ">=12.6.0,<13.0.0"

@@ -94,6 +94,11 @@ with two values changed.
   ansible-galaxy collection install -r ansible/requirements.yml
   ```
 
+  Versions are pinned: the Packer plugins with `~> 1.8` / `~> 1.1`, and the
+  collections with the equivalent ranges (`amazon.aws >=10.3.0,<11.0.0`,
+  `community.general >=12.6.0,<13.0.0`), since `ansible-galaxy` has no `~>`.
+  A new major release can't change a build without a deliberate bump.
+
 ## Usage
 
 ```sh
