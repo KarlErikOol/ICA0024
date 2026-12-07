@@ -179,6 +179,21 @@ None of these need AWS credentials, because nothing is planned against or
 applied to a real account. The same checks run in GitHub Actions in the
 `lab3-ci` workflow on every push and pull request that touches `LAB3/`.
 
+### Integration test (real AWS)
+
+The unit tests only plan against a mock, so one test also deploys the module
+for real. `integration/probe_web_ui.tftest.hcl` applies a probe named
+`karool-lab3-itest`, fetches its web UI over HTTP (retrying while it boots),
+asserts HTTP 200 and that the page shows the probe's own title, and then
+`terraform test` destroys everything it created:
+
+```sh
+LAB3/scripts/integration-test.sh   # needs AWS credentials, ~3 min, a few cents
+```
+
+It lives outside `tests/`, so plain `terraform test` (and CI, which has no AWS
+credentials) runs only the mocked unit tests.
+
 ## Releases
 
 Versions are git tags `lab3-vX.Y.Z`. The tags are repo-wide, so they carry a

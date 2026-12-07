@@ -62,13 +62,15 @@ LAB3/
 │   ├── outputs.tf
 │   ├── versions.tf
 │   ├── templates/            # user_data, Smokeping Targets and Probes
-│   ├── tests/smokeping_probe.tftest.hcl
+│   ├── tests/smokeping_probe.tftest.hcl   # unit tests, mocked provider (CI)
+│   ├── integration/          # real deploy + HTTP check (manual)
 │   ├── .tflint.hcl
 │   ├── README.md             # full interface documentation
 │   └── CHANGELOG.md          # release notes, one section per version
 ├── infra/                    # consumer: two module calls pinned to a release
 └── scripts/
     ├── check.sh              # same checks as lab3-ci, locally
+    ├── integration-test.sh   # deploy a real probe, check its web UI, destroy it
     ├── deploy.sh             # detects your public IP, terraform apply
     └── destroy.sh
 ```
@@ -113,6 +115,7 @@ workflows, and again before every release.
 | `tflint` | Provider mistakes: invalid instance types, deprecated syntax, unused declarations |
 | `checkov` | Security policy: open ingress, unencrypted disks, IMDSv1, ... |
 | `terraform test` | Module behaviour: 20 runs against a mocked AWS provider, no AWS credentials |
+| Integration test (manual) | That the module really works: deploys a probe in AWS, asserts the web UI answers HTTP 200 with the probe's title, destroys it. `./scripts/integration-test.sh`; not in CI, which has no AWS credentials |
 
 Four checkov findings are skipped inline, each with its reason in the code:
 
