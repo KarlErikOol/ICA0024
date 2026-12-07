@@ -60,6 +60,18 @@ resource "aws_launch_template" "web" {
   vpc_security_group_ids = [aws_security_group.web.id]
   update_default_version = true
 
+  # Encrypt the root volume (default EBS key). Mapping it by the AMI's own root
+  # device name makes this apply to the boot disk, not to an extra volume.
+  block_device_mappings {
+    device_name = var.ami_root_dev
+
+    ebs {
+      encrypted             = true
+      volume_type           = "gp3"
+      delete_on_termination = true
+    }
+  }
+
   # nginx is baked into the AMI; this only writes a page naming the instance.
   user_data = base64encode(templatefile("${path.module}/user_data.sh.tftpl", {
     env = var.env

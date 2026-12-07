@@ -45,7 +45,7 @@ flowchart LR
 |---|---|
 | `aws_lb` + `aws_lb_listener` | Public entry point on port 80, spread over all 3 AZs |
 | `aws_lb_target_group` | Health-checks `/` on each server and routes only to healthy ones |
-| `aws_launch_template` | What every server looks like: Lab 1 AMI, instance type, security group, IMDSv2, user_data |
+| `aws_launch_template` | What every server looks like: Lab 1 AMI, instance type, security group, IMDSv2, encrypted gp3 root volume, user_data |
 | `aws_autoscaling_group` | Keeps between `min_size` and `max_size` servers running across the AZs, replaces unhealthy ones, rolls out changes |
 | `aws_autoscaling_policy` | Target tracking: adds or removes servers to keep average CPU around 50% |
 | 2 × `aws_security_group` | Load balancer: 80 from anywhere. Servers: 80 from the load balancer only, no SSH. |
@@ -120,7 +120,8 @@ for i in $(seq 6); do curl -s "$url" | grep -oE 'i-[0-9a-f]+|eu-north-1[a-c]' | 
 - **High availability.** The load balancer and the servers span all 3 AZs of
   the region (the default VPC's subnets).
 - **Least access.** Servers accept port 80 only from the load balancer's security
-  group, have no key pair and no SSH, and require IMDSv2.
+  group, have no key pair and no SSH, and require IMDSv2. Their root volumes are
+  encrypted (default EBS key), set in the launch template.
 - **Safe in a shared account.** The TalTech AWS account is shared with other
   students. Terraform only changes or deletes resources recorded in its own
   state, which are all named `karool-lab2-<env>-*`. The AMI lookup filters on both the
@@ -146,6 +147,7 @@ LAB2/
 │   ├── dev.tfvars            # the only difference between environments
 │   ├── prod.tfvars
 │   └── modules/web/
+│       ├── versions.tf       # the module's own required_providers (aws)
 │       ├── main.tf           # SGs, launch template, ASG, scaling policy, ALB
 │       ├── variables.tf
 │       ├── outputs.tf

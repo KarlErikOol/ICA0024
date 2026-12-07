@@ -69,6 +69,7 @@ module "web" {
   vpc_id        = data.aws_vpc.default.id
   subnet_ids    = data.aws_subnets.default.ids
   ami_id        = data.aws_ami.web.id
+  ami_root_dev  = data.aws_ami.web.root_device_name
   instance_type = var.instance_type
   min_size      = var.min_size
   max_size      = var.max_size

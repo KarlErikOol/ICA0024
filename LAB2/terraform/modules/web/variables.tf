@@ -21,6 +21,11 @@ variable "ami_id" {
   type = string
 }
 
+variable "ami_root_dev" {
+  type        = string
+  description = "Root device name of the AMI (e.g. /dev/sda1), so the launch template's encryption setting applies to the root volume."
+}
+
 variable "instance_type" {
   type = string
 }
