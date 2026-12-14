@@ -3,7 +3,7 @@
 A reusable, tested and versioned Terraform module that deploys a
 [Smokeping](https://oss.oetiker.ch/smokeping/) latency probe on AWS: one EC2
 instance running the Smokeping container, with the targets to measure passed in
-as a list. The consumer in [`infra/`](infra) deploys the module twice in
+as an input. The consumer in [`infra/`](infra) deploys the module twice in
 `eu-north-1` with different targets, so the two graphs compare latency to
 Estonian services against latency to global ones.
 
@@ -83,7 +83,7 @@ Full details (types, defaults, validation, outputs) are in the
 | Input | Meaning |
 |---|---|
 | `name` | Prefix for every resource name, e.g. `karool-lab3-estonia` (required) |
-| `targets` | List of `{ name, host, probe = "FPing" \| "DNS", lookup }` to measure (required) |
+| `targets` | Map of hosts to measure, keyed by name: `{ host, probe = "FPing" \| "DNS", lookup }` (required). Up to 2.x this was a list with a `name` field, which `infra/` still uses |
 | `allowed_web_cidrs` | CIDRs allowed to open the web UI; no default, so never public by accident (required) |
 | `instance_type` | EC2 type, default `t3.micro` |
 | `ami_id` | Pin an AMI; default `null` looks up the latest Ubuntu 24.04 |
@@ -91,7 +91,7 @@ Full details (types, defaults, validation, outputs) are in the
 | `tags` | Extra tags merged into every resource |
 
 **Open–closed principle.** `targets` is the single extension point: the module
-is open for extension (a new target is a new list item in the consumer) and
+is open for extension (a new target is a new entry in the consumer) and
 closed for modification (the module code never changes for it).
 
 **Fixed conventions** that consumers can't change, so they can't get them wrong:
