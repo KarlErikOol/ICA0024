@@ -89,6 +89,7 @@ Full details (types, defaults, validation, outputs) are in the
 | `ami_id` | Pin an AMI; default `null` looks up the latest Ubuntu 24.04 |
 | `timezone` | Time zone for graph timestamps, default `Europe/Tallinn` |
 | `tags` | Extra tags merged into every resource |
+| `alert_email` | Address for status-check alerts; default `null` creates no alert resources |
 
 **Open–closed principle.** `targets` is the single extension point: the module
 is open for extension (a new target is a new entry in the consumer) and
@@ -238,10 +239,12 @@ Both lists should be empty.
   The shared account denies managing instance profiles: 1.0.0 failed on
   `iam:TagInstanceProfile`, 1.0.1 (profile untagged) on `iam:GetInstanceProfile`.
   The probe never needed it, since user_data configures everything at first
-  boot, so 2.0.0 removes IAM entirely. Two empty instance profiles,
-  `karool-lab3-estonia-profile` and `karool-lab3-global-profile`, are left over
-  because `iam:DeleteInstanceProfile` is denied too; they are not in Terraform
-  state, cost nothing, and only the account admin can remove them.
+  boot, so 2.0.0 removes IAM entirely. Two empty instance profiles
+  (`karool-lab3-estonia-profile`, `karool-lab3-global-profile`) and two roles
+  without permissions (`karool-lab3-estonia-role`, `karool-lab3-global-role`)
+  are left over, because `iam:DeleteInstanceProfile` and `iam:DeleteRole` are
+  denied too. They are not in Terraform state, cost nothing, and only the
+  account admin can remove them.
 - **AMI lookup in the module.** AMI IDs differ per region and change with every
   Ubuntu release, so a hard-coded ID would break elsewhere and go stale. Later
   AMI changes are ignored, so a new Ubuntu image never replaces a running probe
