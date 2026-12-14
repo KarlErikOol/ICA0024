@@ -168,7 +168,7 @@ same repository.
 `infra/` pins the module to a tag, never a branch:
 
 ```hcl
-source = "git::https://github.com/KarlErikOol/ICA0024.git//LAB3/modules/smokeping-probe?ref=lab3-v2.0.0"
+source = "git::https://github.com/KarlErikOol/ICA0024.git//LAB3/modules/smokeping-probe?ref=lab3-v2.1.1"
 ```
 
 With "latest" (a branch), the module author can break your infrastructure with
