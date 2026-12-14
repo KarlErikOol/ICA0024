@@ -129,8 +129,9 @@ for i in $(seq 6); do curl -s "$url" | grep -oE 'i-[0-9a-f]+|eu-north-1[a-c]' | 
   another student's image.
 - **Lightweight on purpose.**
   - The default VPC avoids network code and NAT gateway costs, at the price of
-    public subnets. The servers have public IPs for outbound updates but accept
-    nothing except load balancer traffic.
+    public subnets. The servers get public IPs from those subnets but accept
+    nothing except load balancer traffic. They are never patched in place:
+    upgrades happen only when the Lab 1 image is built.
   - State is local. For a team you'd use an S3 backend with locking.
   - There's no HTTPS, because that needs a domain and an ACM certificate.
 

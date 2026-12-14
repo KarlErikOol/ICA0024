@@ -38,7 +38,8 @@ resource "aws_security_group" "web" {
     security_groups = [aws_security_group.alb.id]
   }
 
-  # Outbound for package updates.
+  # Outbound stays open for basics such as time sync. Not for package upgrades:
+  # those happen only when the Lab 1 image is built.
   egress {
     from_port   = 0
     to_port     = 0
