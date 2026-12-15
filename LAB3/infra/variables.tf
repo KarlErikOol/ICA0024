@@ -9,41 +9,40 @@ variable "admin_cidr" {
   }
 }
 
-# Same type as the module's targets input. Names are Smokeping section names,
-# so only letters, digits and underscores (^[A-Za-z0-9_]+$).
+# Same type as the module's targets input: a map keyed by target name. Keys are
+# Smokeping section names, so only letters, digits and underscores
+# (^[A-Za-z0-9_]+$). Smokeping lists them in key (alphabetical) order.
 
 variable "estonia_targets" {
-  type = list(object({
-    name   = string
+  type = map(object({
     host   = string
     probe  = optional(string, "FPing")
     lookup = optional(string)
   }))
   description = "Estonian services measured by the karool-lab3-estonia probe."
-  default = [
-    { name = "taltech", host = "www.taltech.ee" },
-    { name = "err", host = "www.err.ee" },
-    { name = "neti", host = "www.neti.ee" },
-    { name = "eesti", host = "www.eesti.ee" },
-    { name = "dns_cloudflare_taltech", host = "1.1.1.1", probe = "DNS", lookup = "taltech.ee" },
-  ]
+  default = {
+    taltech                = { host = "www.taltech.ee" }
+    err                    = { host = "www.err.ee" }
+    neti                   = { host = "www.neti.ee" }
+    eesti                  = { host = "www.eesti.ee" }
+    dns_cloudflare_taltech = { host = "1.1.1.1", probe = "DNS", lookup = "taltech.ee" }
+  }
 }
 
 variable "global_targets" {
-  type = list(object({
-    name   = string
+  type = map(object({
     host   = string
     probe  = optional(string, "FPing")
     lookup = optional(string)
   }))
   description = "Global services measured by the karool-lab3-global probe."
-  default = [
-    { name = "cloudflare", host = "1.1.1.1" },
-    { name = "google_dns", host = "8.8.8.8" },
-    { name = "github", host = "github.com" },
-    { name = "wikipedia", host = "www.wikipedia.org" },
-    { name = "dns_google_github", host = "8.8.8.8", probe = "DNS", lookup = "github.com" },
-  ]
+  default = {
+    cloudflare        = { host = "1.1.1.1" }
+    google_dns        = { host = "8.8.8.8" }
+    github            = { host = "github.com" }
+    wikipedia         = { host = "www.wikipedia.org" }
+    dns_google_github = { host = "8.8.8.8", probe = "DNS", lookup = "github.com" }
+  }
 }
 
 # Off by default: an alarm that notifies nobody is worse than no alarm, because
