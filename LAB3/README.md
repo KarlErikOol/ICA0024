@@ -71,6 +71,7 @@ LAB3/
 └── scripts/
     ├── check.sh              # same checks as lab3-ci, locally
     ├── integration-test.sh   # deploy a real probe, check its web UI, destroy it
+    ├── release.sh            # run lab3-release, wait, bump infra/ to the new tag
     ├── deploy.sh             # detects your public IP, terraform apply
     └── destroy.sh
 ```
@@ -133,13 +134,30 @@ Run the same checks locally with `./scripts/check.sh` (needs `terraform`,
 
 ## Releasing
 
-Update [`CHANGELOG.md`](modules/smokeping-probe/CHANGELOG.md) with a
-`## [X.Y.Z] - YYYY-MM-DD` section first, then **Actions → lab3-release → Run
-workflow →** choose the bump, or:
+### Release and deploy, end to end
 
-```sh
-gh workflow run lab3-release.yml -f bump=minor
-```
+1. **Change the module** in `modules/smokeping-probe/` and pick the bump
+   (table below).
+2. **Write the release notes:** add a `## [X.Y.Z] - YYYY-MM-DD` section at the
+   top of [`CHANGELOG.md`](modules/smokeping-probe/CHANGELOG.md) and a row to
+   the [Versions](#versions) table.
+3. **Check locally:** `./scripts/check.sh`
+4. **Push:** `git commit -am "..." && git push`. `lab3-ci` runs on the push
+   (`gh run watch`).
+5. **Release and bump `infra/`:** `./scripts/release.sh minor` (or `patch` /
+   `major`). It starts `lab3-release`, waits for CI, tag and GitHub release,
+   then bumps `?ref=` in both module calls to the new tag and validates.
+6. **Push the bump:** `git commit -am "Deploy lab3-vX.Y.Z to infra" && git push`.
+   `lab3-ci` validates `infra/` against the published tag.
+7. **Deploy:** `./scripts/deploy.sh`. Read the plan before typing `yes`.
+   For a patch or minor release, expect no instance replacement.
+
+Without the script, step 5 is **Actions → lab3-release → Run workflow →**
+choose the bump (or `gh workflow run lab3-release.yml -f bump=minor`). Then
+`git pull --tags`, edit both `?ref=` in `infra/main.tf` and run
+`terraform -chdir=infra init -upgrade`.
+
+### What the release workflow does
 
 The workflow reruns `lab3-ci`, computes the next version from the latest
 `lab3-v*` tag, fails if the CHANGELOG has no section for it, then pushes the
