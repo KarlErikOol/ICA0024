@@ -17,3 +17,8 @@ output "global_instance_id" {
   description = "Instance ID; boot log: aws ec2 get-console-output --instance-id <id> --latest --region eu-north-1"
   value       = module.probe_global.instance_id
 }
+
+output "estonia_ami_id" {
+  description = "AMI the Estonia probe runs."
+  value       = module.probe_estonia.ami_id
+}
