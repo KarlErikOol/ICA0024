@@ -5,6 +5,14 @@ All notable changes to the `smokeping-probe` module. The format follows
 [Semantic Versioning](https://semver.org/), and each version is released as the
 git tag `lab3-vX.Y.Z`.
 
+## [3.1.0] - 2026-12-20
+
+### Added
+
+- Output `ami_id`: the AMI the probe instance really runs. The module ignores
+  newer Ubuntu images for a running probe, so this shows which image is in use.
+  Nothing changes for existing callers.
+
 ## [3.0.0] - 2026-11-21
 
 ### Changed

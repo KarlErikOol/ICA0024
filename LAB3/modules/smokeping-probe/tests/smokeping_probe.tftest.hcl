@@ -211,6 +211,11 @@ run "pinned_ami_is_used" {
     condition     = aws_instance.probe.ami == "ami-0fedcba9876543210"
     error_message = "The instance must use the pinned ami_id."
   }
+
+  assert {
+    condition     = output.ami_id == "ami-0fedcba9876543210"
+    error_message = "The ami_id output must be the AMI the instance uses."
+  }
 }
 
 # --- naming and tags -----------------------------------------------------------

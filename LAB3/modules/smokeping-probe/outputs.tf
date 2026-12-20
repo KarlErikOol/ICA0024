@@ -3,6 +3,11 @@ output "instance_id" {
   value       = aws_instance.probe.id
 }
 
+output "ami_id" {
+  description = "AMI the probe instance really runs (a newer Ubuntu image never replaces a running probe)."
+  value       = aws_instance.probe.ami
+}
+
 output "public_ip" {
   description = "Public IP of the probe instance."
   value       = aws_instance.probe.public_ip

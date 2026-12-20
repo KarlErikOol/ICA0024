@@ -8,7 +8,7 @@
 #   3. Starts the lab3-release workflow (CI -> tag -> GitHub release), waits
 #      for it and fails if it fails.
 #   4. Bumps ?ref= in both module calls in infra/main.tf (and the README
-#      example) to the new tag, then runs terraform init -upgrade + validate.
+#      example) to the new tag, then runs terraform init + validate.
 #
 # It does not commit, push or deploy: it prints those commands so you can
 # read the diff and the plan first.
@@ -53,15 +53,16 @@ grep -qF "## [${version}]" "$changelog" ||
   die "no '## [${version}] - YYYY-MM-DD' section in $changelog: add it, commit, push, rerun"
 
 step "run lab3-release workflow"
-started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+# Run ids only go up, so the new run is the one with an id above the last one.
+last_id="$(gh run list --workflow lab3-release.yml --limit 1 \
+  --json databaseId --jq '.[0].databaseId // 0')"
 gh workflow run lab3-release.yml --ref main -f bump="$bump"
 
-# workflow run doesn't return the run id: find the run it just created.
 run_id=""
 for _ in $(seq 30); do
   run_id="$(gh run list --workflow lab3-release.yml --event workflow_dispatch --limit 5 \
-    --json databaseId,createdAt \
-    --jq "[.[] | select(.createdAt >= \"${started}\")][0].databaseId // empty")"
+    --json databaseId \
+    --jq "[.[] | select(.databaseId > ${last_id:-0})][0].databaseId // empty")"
   [[ -n "$run_id" ]] && break
   sleep 2
 done
@@ -77,14 +78,17 @@ echo "released ${tag}: $(gh release view "$tag" --json url --jq .url)"
 step "point infra/ at ${tag}"
 perl -pi -e "s/ref=lab3-v[0-9]+\.[0-9]+\.[0-9]+\"/ref=${tag}\"/g" infra/main.tf README.md
 [[ "$(grep -c "ref=${tag}\"" infra/main.tf)" == 2 ]] || die "expected 2 module refs in infra/main.tf"
-terraform -chdir=infra init -upgrade -input=false >/dev/null
+# Plain init downloads the new module tag but keeps the locked AWS provider.
+terraform -chdir=infra init -input=false >/dev/null
 terraform -chdir=infra validate
 
 cat <<EOF
 
 Released ${tag} and bumped infra/. Next:
 
-  git diff                                  # both module refs -> ${tag}
+  git diff
   git commit -am "Deploy ${tag} to infra" && git push
-  ./scripts/deploy.sh                       # read the plan, then type yes
+  ./scripts/deploy.sh
+
+git diff should show both module refs at ${tag}. Read the plan before typing yes.
 EOF

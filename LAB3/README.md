@@ -180,7 +180,8 @@ same repository.
 | `lab3-v2.0.0` | IAM role / instance profile / SSM and `iam_role_name` output removed: the student account denies managing instance profiles, and the probe never needed AWS access | major (output removed, no shell) |
 | `lab3-v2.1.0` | Optional `alert_email`: SNS topic + email subscription + CloudWatch `StatusCheckFailed` alarm, created only when set | minor (new optional feature, backwards compatible) |
 | `lab3-v2.1.1` | `allowed_web_cidrs` rejects IPv6 during validation instead of failing at apply | patch (bug fix, same interface) |
-| `lab3-v3.0.0` | `targets` is a map keyed by name (unique names by construction); migration note in the CHANGELOG. | major (input type changed) |
+| `lab3-v3.0.0` | `targets` is a map keyed by name (unique names by construction); migration note in the CHANGELOG | major (input type changed) |
+| `lab3-v3.1.0` | New output `ami_id`: the AMI the probe really runs | minor (new output, backwards compatible) |
 
 ## Consuming and upgrading
 

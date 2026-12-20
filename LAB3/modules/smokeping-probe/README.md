@@ -56,6 +56,7 @@ digits and underscores only (no dots, spaces or hyphens). Fields of each value:
 | Name | Description |
 |---|---|
 | `instance_id` | ID of the probe instance, e.g. for `aws ec2 get-console-output`. |
+| `ami_id` | AMI the probe instance really runs. |
 | `public_ip` | Public IP of the probe instance. |
 | `url` | Smokeping web UI (`http://<public_ip>/smokeping/smokeping.cgi`), reachable only from `allowed_web_cidrs`. |
 | `security_group_id` | ID of the probe's security group. |
