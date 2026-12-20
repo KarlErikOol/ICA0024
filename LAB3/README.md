@@ -182,7 +182,7 @@ same repository.
 | `lab3-v2.1.1` | `allowed_web_cidrs` rejects IPv6 during validation instead of failing at apply | patch (bug fix, same interface) |
 | `lab3-v3.0.0` | `targets` is a map keyed by name (unique names by construction); migration note in the CHANGELOG | major (input type changed) |
 | `lab3-v3.1.0` | New output `ami_id`: the AMI the probe really runs | minor (new output, backwards compatible) |
-
+| `lab3-v3.2.0` | New tag `Runtime = "docker"` on every resource that supports tags | minor (new tag, backwards compatible) |
 ## Consuming and upgrading
 
 `infra/` pins the module to a tag, never a branch:

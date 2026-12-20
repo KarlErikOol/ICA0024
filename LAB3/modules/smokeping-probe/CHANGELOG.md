@@ -4,6 +4,11 @@ All notable changes to the `smokeping-probe` module. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/), and each version is released as the
 git tag `lab3-vX.Y.Z`.
+## [3.2.0] - 2026-12-20
+
+### Added
+
+- Tag `Runtime = "docker"` on every resource that supports tags.
 
 ## [3.1.0] - 2026-12-20
 

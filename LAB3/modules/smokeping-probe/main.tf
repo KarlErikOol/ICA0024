@@ -4,7 +4,7 @@
 # configures everything at first boot, and the probe never calls AWS APIs.
 
 locals {
-  tags = merge(var.tags, { Module = "smokeping-probe" })
+  tags = merge(var.tags, { Module = "smokeping-probe", Runtime = "docker" })
 
   ami_id = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu[0].id
 
